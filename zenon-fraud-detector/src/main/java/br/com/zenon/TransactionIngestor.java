@@ -4,9 +4,7 @@ import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class TransactionIngestor {
 
@@ -18,26 +16,44 @@ public class TransactionIngestor {
                   .skip(1)
                   .limit(1000)
                   .map(this::parseTransaction)
+                  .filter(Optional::isPresent)
+                  .map(Optional::get)
                   .toList();
       } catch (Exception e) {
         throw new RuntimeException("Erro ao ler o arquivo: " + filename, e);
       }
     }
 
-    private Transaction parseTransaction(String data) {
-        String[] chunk = data.split(",");
+    private Optional<Transaction> parseTransaction(String data) {
+        try {
+            String[] chunk = data.split(",");
 
-        int step = Integer.parseInt(chunk[0]);
-        TransactionType type = TransactionType.valueOf(chunk[1]);
-        BigDecimal amount = new BigDecimal(chunk[2]);
+            int step = Integer.parseInt(chunk[0]);
+            TransactionType type = TransactionType.valueOf(chunk[1]);
 
-        TransactionCostumer origin = new TransactionCostumer(chunk[3], new BigDecimal(chunk[4]), new BigDecimal(chunk[5]));
-        TransactionCostumer recipient = new TransactionCostumer(chunk[6], new BigDecimal(chunk[7]), new BigDecimal(chunk[8]));
+            this.validateValue(chunk[2], "Amount");
+            BigDecimal amount = new BigDecimal(chunk[2]);
 
-        boolean isFraud = "1".equals(chunk[9]);
-        boolean isFlaggedFraud = "1".equals(chunk[10]);
+            this.validateValue(chunk[4], "Origin newBalance");
+            this.validateValue(chunk[5], "Origin oldBalance");
+            TransactionCostumer origin = new TransactionCostumer(chunk[3], new BigDecimal(chunk[4]), new BigDecimal(chunk[5]));
 
-        return new Transaction(step, type, amount, origin, recipient, isFraud, isFlaggedFraud);
+            this.validateValue(chunk[7], "Recipient newBalance");
+            this.validateValue(chunk[8], "Recipient oldBalance");
+            TransactionCostumer recipient = new TransactionCostumer(chunk[6], new BigDecimal(chunk[7]), new BigDecimal(chunk[8]));
+
+            boolean isFraud = "1".equals(chunk[9]);
+            boolean isFlaggedFraud = "1".equals(chunk[10]);
+
+            return Optional.of(new Transaction(step, type, amount, origin, recipient, isFraud, isFlaggedFraud));
+        } catch (Exception e) {
+            System.err.println("Erro: " + data + " | " + e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private void validateValue(String value, String fieldName) {
+        if(value == null || value.trim().isBlank()) throw new IllegalArgumentException(fieldName + " cannot be null or blank");
     }
 
     // Just for educational purposes
@@ -61,8 +77,8 @@ public class TransactionIngestor {
                     break;
                 }
 
-                Transaction transaction = parseTransaction(data);
-                transactions.add(transaction);
+                Optional<Transaction> transaction = parseTransaction(data);
+                transaction.ifPresent(transactions::add);
             }
 
             return transactions;

@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public class Main {
 
@@ -30,6 +31,29 @@ public class Main {
         List<Transaction> transactionBadData = transactionIngestor.read("data/paysim_with_bad_data.csv");
         IO.println(transactionBadData.size());
         transactionBadData.forEach(IO::println);
+
+        IO.println("------------");
+
+        FraudAnalyzer fraudAnalyzer = new FraudAnalyzer(transactionList);
+
+        long fraudCount = fraudAnalyzer.countFrauds();
+        IO.println("1. Total de Fraudes: " + fraudCount);
+
+        List<BigDecimal> highestFraudsAmounts = fraudAnalyzer.findHighestValueFraudsAmounts(3);
+        IO.println("2. Top 3 Fraudes de Maior Valor: ");
+        highestFraudsAmounts.forEach(amount -> IO.println("- %.2f ".formatted(amount)));
+
+        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
+        IO.println("3. Clientes Suspeitos: ");
+        suspiciousClients.forEach(IO::println);
+
+        BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
+        IO.println("4. Prejuizo Total: " + totalFraudLoss);
+
+        Map<TransactionType, Long> fraudsByTap = fraudAnalyzer.countFraudsByType();
+        IO.println("5. Fraudes por Tipo: ");
+        fraudsByTap.forEach((type, count) -> IO.println("- %s: %d".formatted(type, count)));
+
     }
 
 }

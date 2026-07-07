@@ -55,6 +55,9 @@ public class Main {
 //        IO.println("5. Fraudes por Tipo: ");
 //        fraudsByTap.forEach((type, count) -> IO.println("- %s: %d".formatted(type, count)));
 //
+
+        long startTimeList = System.nanoTime();
+
         TransactionListRepository transactionListRepository = new TransactionListRepository(transactionList);
         String originName = "C1868032458";
         Optional<Transaction> transaction = transactionListRepository.findTransactionByOriginName(originName);
@@ -63,6 +66,10 @@ public class Main {
         } else {
             IO.println("Transação não encontrada para o cliente: " + originName);
         }
+
+        var endTimeList = System.nanoTime();
+
+        System.out.println((endTimeList - startTimeList) / 1_000_000 + "ms");
     }
 
 }

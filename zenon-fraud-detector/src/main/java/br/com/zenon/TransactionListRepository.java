@@ -3,7 +3,7 @@ package br.com.zenon;
 import java.util.List;
 import java.util.Optional;
 
-public class TransactionListRepository {
+public class TransactionListRepository implements TransactionRepository {
 
     private final List<Transaction> transactions;
 

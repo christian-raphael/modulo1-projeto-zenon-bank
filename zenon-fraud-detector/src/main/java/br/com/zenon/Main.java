@@ -56,20 +56,30 @@ public class Main {
 //        fraudsByTap.forEach((type, count) -> IO.println("- %s: %d".formatted(type, count)));
 //
 
+        String originName = "C1868032458";
+
         long startTimeList = System.nanoTime();
 
-        TransactionListRepository transactionListRepository = new TransactionListRepository(transactionList);
-        String originName = "C1868032458";
-        Optional<Transaction> transaction = transactionListRepository.findTransactionByOriginName(originName);
-        if(transaction.isPresent()) {
-            IO.println(transaction.get());
-        } else {
-            IO.println("Transação não encontrada para o cliente: " + originName);
-        }
+        TransactionRepository transactionListRepository = new TransactionListRepository(transactionList);
+
+        transactionListRepository
+                .findTransactionByOriginName(originName)
+                .ifPresent(IO::println);
 
         var endTimeList = System.nanoTime();
 
         System.out.println((endTimeList - startTimeList) / 1_000_000 + "ms");
+
+        long startTimeMap = System.nanoTime();
+
+        TransactionRepository transactionMapRepository = new TransactionMapRepository(transactionList);
+
+        transactionMapRepository
+                .findTransactionByOriginName(originName);
+
+        var endTimeMap = System.nanoTime();
+
+        System.out.println((endTimeMap - startTimeMap) / 1_000_000 + "ms");
     }
 
 }

@@ -70,16 +70,16 @@ public class Main {
 
         System.out.println((endTimeList - startTimeList) / 1_000_000 + "ms");
 
-        long startTimeMap = System.nanoTime();
-
-        TransactionRepository transactionMapRepository = new TransactionMapRepository(transactionList);
-
-        transactionMapRepository
-                .findTransactionByOriginName(originName);
-
-        var endTimeMap = System.nanoTime();
-
-        System.out.println((endTimeMap - startTimeMap) / 1_000_000 + "ms");
+//        long startTimeMap = System.nanoTime();
+//
+//        TransactionRepository transactionMapRepository = new TransactionMapRepository(transactionList);
+//
+//        transactionMapRepository
+//                .findTransactionByOriginName(originName);
+//
+//        var endTimeMap = System.nanoTime();
+//
+//        System.out.println((endTimeMap - startTimeMap) / 1_000_000 + "ms");
     }
 
 }

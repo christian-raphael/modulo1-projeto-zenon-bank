@@ -17,4 +17,8 @@ public class TransactionListRepository implements TransactionRepository {
                 .findFirst();
     }
 
+    public void save(Transaction transaction) {
+        transactions.add(transaction);
+    }
+
 }
